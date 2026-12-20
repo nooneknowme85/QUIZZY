@@ -241,19 +241,6 @@ const PACKAGES = [
     title: "DPP — NEET Yakeen 2027 (All Subjects)",
     paths: ["dpp/neet/yakeen-neet-2027"],
   },
-  {
-    id: "dpp-banking-ved-prime-2026",
-    title: "DPP — Banking VED Prime 2026",
-    paths: ["dpp/banking/ved-prime-2026"],
-  },
-  {
-    id: "dpp-ugc-net-mission-jrf",
-    title: "DPP — UGC NET Mission JRF (All Sessions)",
-    paths: [
-      "dpp/ugc-net/mission-jrf-dec-2026",
-      "dpp/ugc-net/mission-jrf-june-2026",
-    ],
-  },
 
   // ════════════════════════════════════════
   //  NeetPrep — all in one
@@ -330,11 +317,6 @@ const PACKAGES = [
     id: "batch-tests-neet",
     title: "Batch Tests — NEET",
     paths: ["batch-tests/neet"],
-  },
-  {
-    id: "batch-tests-banking",
-    title: "Batch Tests — Banking",
-    paths: ["batch-tests/banking"],
   },
 
   // ════════════════════════════════════════
