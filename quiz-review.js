@@ -354,12 +354,25 @@ function renderResultsActions() {
     const actionsBox = document.querySelector('.results-actions');
     if (!actionsBox) return;
     const inBm = (typeof isBookmarkSession !== 'undefined' && isBookmarkSession) || currentMode === 'bookmark';
+    const pdfBarHtml = `
+        <div class="qz-pdf-bar" id="qzResultsPdfBar">
+            <span class="qz-pdf-label">📥 Download PDF</span>
+            <div class="qz-pdf-btns">
+                <button type="button" class="btn btn-primary btn-sm" onclick="QuizzyPdfExport.exportFromQuestionCafe('summary', this)">📊 Summary Report (PDF)</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="QuizzyPdfExport.exportFromQuestionCafe('paper', this)">📄 Question Paper (PDF)</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="QuizzyPdfExport.exportFromQuestionCafe('solutions', this)">📘 Paper + Solutions (PDF)</button>
+            </div>
+        </div>
+    `;
+    const oldPdfBar = document.getElementById('qzResultsPdfBar');
+    if (oldPdfBar) oldPdfBar.remove();
     if (inBm) {
         actionsBox.innerHTML = `
             <button class="btn btn-primary" onclick="reviewTest()">🔍 Review Answers</button>
             <button class="btn btn-primary" onclick="redoExercise('bookmark')">🔁 Redo (Fresh Attempt)</button>
             <button class="btn btn-ghost" onclick="backFromQuiz()">← Back to Bookmarks</button>
         `;
+        actionsBox.insertAdjacentHTML('afterend', pdfBarHtml);
         return;
     }
     const exKey = (currentFileName || '') + '::' + (currentChapter ? currentChapter.id : '');
@@ -369,6 +382,7 @@ function renderResultsActions() {
         <button class="btn btn-ghost" onclick="resetExercise('${exKey}')" style="color:var(--error);">🔄 Reset Progress</button>
         <button class="btn btn-ghost" onclick="chooseAnotherExercise()">← Choose Another Exercise</button>
     `;
+    actionsBox.insertAdjacentHTML('afterend', pdfBarHtml);
 }
 
 function redoExercise(exKey) {

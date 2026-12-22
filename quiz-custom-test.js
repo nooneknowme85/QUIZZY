@@ -510,6 +510,12 @@ function renderCustomTestBuilder() {
                     <button class="btn btn-ghost" id="btnDrawerDownload" onclick="downloadCustomTestForOffline(this)" ${selectedCount === 0 ? 'disabled' : ''}>
                         ⬇️ Save Offline
                     </button>
+                    <button class="btn btn-ghost" onclick="QuizzyPdfExport.exportFromCustomBuilder('paper', this)" ${selectedCount === 0 ? 'disabled' : ''}>
+                        📄 Question Paper (PDF)
+                    </button>
+                    <button class="btn btn-ghost" onclick="QuizzyPdfExport.exportFromCustomBuilder('solutions', this)" ${selectedCount === 0 ? 'disabled' : ''}>
+                        📘 Paper + Solutions (PDF)
+                    </button>
                     <button class="btn btn-secondary" id="btnDrawerPractice" onclick="startCustomPractice('onebyone')" ${selectedCount === 0 ? 'disabled' : ''}>
                         🎯 Practice Mode (${totalQuestionsCount} Qs)
                     </button>

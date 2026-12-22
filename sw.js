@@ -1,7 +1,7 @@
 // ==================== SERVICE WORKER ====================
 // Bump this on every deploy — same-origin files are served cache-first, so a
 // stale version here means returning visitors keep the old CSS/JS.
-const CACHE_VERSION = 'quizzy-v58';
+const CACHE_VERSION = 'quizzy-v60';
 const APP_SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const CDN_CACHE = `${CACHE_VERSION}-cdn`;
 
@@ -91,10 +91,12 @@ const APP_SHELL_FILES = [
     './style.css',
     './quiz-core.css',
     './quiz-components.css',
+    './quiz-pdf-export.css',
     './test-cafe.css',
     './notes-cafe.css',
     './app-shell.js',
     './quiz-core.js',
+    './quiz-pdf-export.js',
     './quiz-acrolly-render.js',
     './quiz-pyqhub-render.js',
     './quiz-nav.js',

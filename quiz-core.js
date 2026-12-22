@@ -221,8 +221,8 @@ function safeHtml(text) {
 
     // 1. Convert **bold** markdown to <strong>
     s = s.replace(/\*\*([^*]+?)\*\*/g, '<strong>$1</strong>');
-    // 2. Convert *italic* markdown to <em> only when surrounded by word chars or spaces (not inside LaTeX)
-    s = s.replace(/(?:^|(?<=[^*]))\*([^*\n]+?)\*(?=[^*]|$)/g, '<em>$1</em>');
+    // 2. Convert *italic* markdown to <em> only at real word/markup boundaries (never inside math like a*b*c or 880*250)
+    s = s.replace(/(^|[\s(\[{"'‘“>])\*([^\s*](?:[^*\n]*?[^\s*])?)\*(?=$|[\s)\]}"'’”.,;:!?<])/g, '$1<em>$2</em>');
 
     // 3. Allowed tag names (case-insensitive) - including MathML for offline math formulas
     const ALLOWED = new Set([
@@ -249,7 +249,7 @@ function safeHtml(text) {
     s = s.replace(/&lt;quillbot[\w-]*[^&]*&gt;/gi, '');
 
     // 5. For any remaining tag: allow if whitelisted, strip if not
-    s = s.replace(/<(\/?)([\w-]+)([^>]*)>/g, (match, slash, tag, attrs) => {
+    s = s.replace(/<(\/?)([\w-]+)([^<>]*)>/g, (match, slash, tag, attrs) => {
         const t = tag.toLowerCase();
         if (!ALLOWED.has(t)) return ''; // strip unknown/dangerous tags
         // For img tags: resolve source, preserve explicit dimensions, and use skeleton wrapper for diagrams
@@ -313,6 +313,11 @@ function safeHtml(text) {
             .replace(/href\s*=\s*["']javascript:[^"']*["']/gi);
         return `<${slash}${t}${cleanAttrs}>`;
     });
+
+    // 5.1. Escape any unclosed '<' followed by a tag-like name (e.g. "Ns<Np", "D<C<B<A",
+    //      "Species <Genus <Family") so the browser HTML parser never treats comparison
+    //      operators as open HTML tags and swallows closing tags like </span>.
+    s = s.replace(/<(?=[a-zA-Z](?![^<>]*>))/g, '&lt;');
 
     // 5.5. Auto-enhance table label cells and empty headers for matching tables
     const LABEL_REGEX = /^\s*(?:\([a-zA-Z0-9]{1,4}\)|\[[a-zA-Z0-9]{1,4}\]|(?:[a-dA-D1-9]|[p-tP-T]|i{1,3}|iv|vi{0,3}|ix|x)\.?)\s*$/i;
@@ -486,30 +491,50 @@ function _cleanOptKeyToken(token, index) {
     return _SHARED_OPTION_LETTERS[index] || String(index + 1);
 }
 
+function _isSequentialPlaceholderList(list) {
+    if (!Array.isArray(list) || list.length === 0) return false;
+    const expectedAlpha = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const expectedNum = ['1', '2', '3', '4', '5', '6'];
+    const expectedRoman = ['i', 'ii', 'iii', 'iv', 'v', 'vi'];
+
+    const tokens = list.map(o => {
+        const s = (o === null || o === undefined) ? '' : String(o).trim();
+        if (!s || _OPTION_WORD_RE.test(s)) return '';
+        const w = s.match(_WRAPPED_OPT_KEY_RE);
+        if (w) return w[1].trim().replace(/\.$/, '');
+        const b = s.match(_BARE_OPT_KEY_RE);
+        if (b) return b[1].trim().replace(/\.$/, '');
+        return null;
+    });
+
+    if (tokens.some(t => t === null)) return false;
+    const nonEmpty = tokens.filter(Boolean);
+    if (nonEmpty.length === 0) return true;
+
+    const matchSeq = (expected, transform) =>
+        tokens.every((t, i) => !t || transform(t) === expected[i]);
+
+    return matchSeq(expectedAlpha, t => t.toUpperCase())
+        || matchSeq(expectedNum, t => t)
+        || matchSeq(expectedRoman, t => t.toLowerCase());
+}
+
 function parseOptionBadge(rawOpt, index, allOpts) {
     const rawStr = (rawOpt === null || rawOpt === undefined) ? '' : String(rawOpt).trim();
     const defaultLetter = _SHARED_OPTION_LETTERS[index] || String(index + 1);
 
-    if (!rawStr) {
+    if (!rawStr || _OPTION_WORD_RE.test(rawStr)) {
         return { isBlank: true, badge: defaultLetter };
     }
-    if (_OPTION_WORD_RE.test(rawStr)) {
-        return { isBlank: true, badge: defaultLetter };
+    if (Array.isArray(allOpts)) {
+        if (_isSequentialPlaceholderList(allOpts)) {
+            return { isBlank: true, badge: defaultLetter };
+        }
+        return { isBlank: false, badge: defaultLetter };
     }
     const wrapped = rawStr.match(_WRAPPED_OPT_KEY_RE);
     if (wrapped) {
-        return { isBlank: true, badge: _cleanOptKeyToken(wrapped[1], index) };
-    }
-    const bare = rawStr.match(_BARE_OPT_KEY_RE);
-    if (bare) {
-        const list = Array.isArray(allOpts) ? allOpts : null;
-        const allPlaceholders = !list || list.every(o => {
-            const s = (o === null || o === undefined) ? '' : String(o).trim();
-            return !s || _OPTION_WORD_RE.test(s) || _WRAPPED_OPT_KEY_RE.test(s) || _BARE_OPT_KEY_RE.test(s);
-        });
-        if (allPlaceholders) {
-            return { isBlank: true, badge: _cleanOptKeyToken(bare[1], index) };
-        }
+        return { isBlank: true, badge: defaultLetter };
     }
     return { isBlank: false, badge: defaultLetter };
 }

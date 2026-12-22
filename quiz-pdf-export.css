@@ -1,0 +1,474 @@
+/* ============================================================
+   Quizzy Shared PDF Export Styles
+   Covers:
+   1. Download bar UI on detail, drawer & results screens
+   2. @media print layouts for:
+      - Question Paper (cover page + 2-column sections)
+      - Paper + Solutions (4-col answer key + 2-column solutions)
+      - Performance Summary Report (KPIs + tables + response review)
+   ============================================================ */
+
+.tc-download-bar,
+.qz-pdf-bar {
+    margin-top: 1rem;
+    padding: 0.85rem 1rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md, 12px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+.tc-download-label,
+.qz-pdf-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+.tc-download-btns,
+.qz-pdf-btns {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+.qz-pdf-bar {
+    margin-top: 1.15rem;
+    justify-content: center;
+}
+
+#printSheet { display: none; }
+
+@media print {
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    html, body {
+        background: #fff !important;
+        color: #000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .navbar,
+    .overlay,
+    .mobile-menu,
+    .tc-screen,
+    .screen,
+    .container,
+    .tc-modal-overlay,
+    .tb-overlay,
+    .tb-panel,
+    .bookmark-panel,
+    .ct-drawer-overlay,
+    .ct-drawer,
+    .img-zoom-overlay,
+    .offline-indicator,
+    .footer,
+    #siteFooter {
+        display: none !important;
+    }
+
+    #printSheet {
+        display: block !important;
+        padding: 0;
+        color: #111;
+        font-family: 'Times New Roman', Georgia, serif;
+        font-size: 9.5pt;
+        line-height: 1.38;
+    }
+
+    /* Reset rich HTML elements inside printSheet */
+    #printSheet p { margin: 0 0 3px 0; }
+    #printSheet ul, #printSheet ol { margin: 2px 0 4px 0; padding-left: 16px; }
+    #printSheet li { margin-bottom: 1.5px; }
+    #printSheet table.pr-inner-tbl,
+    #printSheet .pr-q-body table,
+    #printSheet .pr-sol-body table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 4px 0;
+        font-size: 8.5pt;
+    }
+    #printSheet .pr-q-body th,
+    #printSheet .pr-q-body td,
+    #printSheet .pr-sol-body th,
+    #printSheet .pr-sol-body td {
+        border: 1px solid #333;
+        padding: 2px 4px;
+        vertical-align: top;
+    }
+    #printSheet img {
+        max-width: 100%;
+        height: auto;
+        max-height: 290px;
+        object-fit: contain;
+        object-position: left top;
+        display: block;
+        margin: 4px 0;
+        filter: none !important;
+        mix-blend-mode: normal !important;
+    }
+    #printSheet .pr-opt-img {
+        max-height: 110px;
+        margin: 2px 0;
+    }
+
+    /* --- 1. QUESTION PAPER COVER PAGE (Page 1) --- */
+    .pr-cover {
+        page-break-after: always;
+        break-after: page;
+        font-family: 'Times New Roman', Georgia, serif;
+        color: #000;
+        padding: 2mm 1mm;
+    }
+    .pr-cover-top {
+        display: grid;
+        grid-template-columns: 92px 1fr 78px;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+    .pr-code-wrap { text-align: center; font-family: 'Segoe UI', Arial, sans-serif; }
+    .pr-code-lbl { font-size: 8.5pt; font-weight: 700; margin-bottom: 3px; }
+    .pr-code-box {
+        border: 1.8px solid #000;
+        font-size: 16pt;
+        font-weight: 800;
+        padding: 4px 8px;
+        display: inline-block;
+        min-width: 56px;
+        letter-spacing: 0.5px;
+    }
+    .pr-cover-title-wrap { text-align: center; }
+    .pr-cover-title {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 19pt;
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.2px;
+    }
+    .pr-cover-subtitle {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 12.5pt;
+        font-weight: 700;
+        margin-top: 2px;
+    }
+    .pr-cover-banner {
+        border-top: 2.5px solid #000;
+        border-bottom: 2.5px solid #000;
+        padding: 5px 4px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        margin-bottom: 8px;
+    }
+    .pr-banner-pill {
+        border: 1.6px solid #000;
+        padding: 3px 10px;
+        font-size: 9.5pt;
+        font-weight: 800;
+    }
+    .pr-banner-mid {
+        font-size: 11.5pt;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+    }
+    .pr-cover-date {
+        text-align: center;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 10pt;
+        font-weight: 700;
+        text-decoration: underline;
+        margin-bottom: 12px;
+    }
+    .pr-cover-sec-h {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 10pt;
+        font-weight: 800;
+        margin: 10px 0 5px;
+    }
+    .pr-cover-sec-h.ul { text-decoration: underline; }
+    .pr-syl-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 9.5pt;
+        margin-bottom: 10px;
+    }
+    .pr-syl-table td { padding: 2px 6px; vertical-align: top; }
+    .pr-syl-subj {
+        width: 110px;
+        font-weight: 700;
+        border-right: 1.4px solid #000;
+        padding-left: 0 !important;
+    }
+    .pr-syl-topics { padding-left: 10px !important; }
+    .pr-instr-list {
+        margin: 3px 0 8px 0;
+        padding-left: 18px;
+        font-size: 9.2pt;
+        line-height: 1.38;
+    }
+    .pr-instr-list li { margin-bottom: 2.5px; }
+    .pr-dashed-rule {
+        border-top: 1.8px dashed #000;
+        margin: 14px 0 12px;
+    }
+    .pr-fill-row {
+        font-size: 10pt;
+        font-weight: 700;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: flex-end;
+        gap: 6px;
+    }
+    .pr-fill-line {
+        flex: 1;
+        border-bottom: 1.1px solid #000;
+        height: 13px;
+    }
+    .pr-sign-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+        margin-top: 14px;
+    }
+
+    /* --- 2. 4-COLUMN ANSWER KEY PAGE (Solutions PDF Page 1) --- */
+    .pr-ak-page {
+        page-break-after: always;
+        break-after: page;
+        font-family: 'Times New Roman', Georgia, serif;
+    }
+    .pr-ak-header {
+        border-bottom: 2px solid #000;
+        padding-bottom: 6px;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    .pr-ak-header h1 { font-size: 13.5pt; font-weight: 800; margin: 0; }
+    .pr-ak-header span { font-size: 8.8pt; color: #333; font-weight: 600; white-space: nowrap; }
+    .pr-ak-cols {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0;
+    }
+    .pr-ak-col {
+        padding: 2px 8px;
+        border-right: 1.2px solid #222;
+    }
+    .pr-ak-col:last-child { border-right: none; }
+    .pr-ak-item {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        font-size: 9.5pt;
+        line-height: 1.38;
+        padding: 1.2px 0;
+        font-weight: 700;
+    }
+    .pr-ak-no { width: 32px; text-align: right; }
+    .pr-ak-ans { min-width: 28px; text-align: left; }
+
+    /* --- 3. TEST SUMMARY REPORT PAGE (Summary PDF Page 1) --- */
+    .pr-sum-page {
+        page-break-after: always;
+        break-after: page;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        color: #111;
+    }
+    .pr-sum-header {
+        border-bottom: 2.5px solid #0f172a;
+        padding-bottom: 8px;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 12px;
+    }
+    .pr-sum-title { font-size: 15pt; font-weight: 800; color: #0f172a; margin: 0; }
+    .pr-sum-sub { font-size: 8.5pt; color: #475569; margin-top: 2px; font-weight: 600; }
+    .pr-sum-date { text-align: right; font-size: 8.5pt; color: #334155; font-weight: 600; }
+    .pr-sum-cards {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 7px;
+        margin-bottom: 14px;
+    }
+    .pr-sum-card {
+        border: 1.2px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 7px 6px;
+        text-align: center;
+        background: #f8fafc;
+    }
+    .pr-sum-card.score { border-color: #0f766e; background: #f0fdfa; }
+    .pr-sum-card.correct { border-color: #16a34a; background: #f0fdf4; }
+    .pr-sum-card.wrong { border-color: #dc2626; background: #fef2f2; }
+    .pr-sum-card-v { font-size: 13pt; font-weight: 800; color: #0f172a; line-height: 1.15; }
+    .pr-sum-card-l { font-size: 7.5pt; font-weight: 700; color: #475569; text-transform: uppercase; margin-top: 2px; }
+    .pr-sum-card-s { font-size: 7.5pt; color: #64748b; margin-top: 1px; }
+    .pr-sum-h2 {
+        font-size: 10.5pt;
+        font-weight: 800;
+        color: #0f172a;
+        margin: 10px 0 6px;
+        padding-left: 7px;
+        border-left: 3.5px solid #0d9488;
+    }
+    .pr-sum-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 8.5pt;
+        margin-bottom: 12px;
+    }
+    .pr-sum-table th {
+        background: #0f172a;
+        color: #fff;
+        font-weight: 700;
+        text-align: left;
+        padding: 5px 7px;
+        border: 1px solid #0f172a;
+    }
+    .pr-sum-table th.num, .pr-sum-table td.num { text-align: center; }
+    .pr-sum-table td {
+        padding: 5px 7px;
+        border: 1px solid #cbd5e1;
+    }
+    .pr-sum-table tr:nth-child(even) td { background: #f8fafc; }
+    .pr-sum-table tr.total-row td {
+        background: #e2e8f0;
+        font-weight: 800;
+        border-top: 1.6px solid #0f172a;
+    }
+    .pr-sum-topic-table th { background: #334155; border-color: #334155; padding: 4px 6px; font-size: 8pt; }
+    .pr-sum-topic-table td { padding: 3.5px 6px; font-size: 8pt; }
+    .pr-c-green { color: #15803d; font-weight: 700; }
+    .pr-c-red { color: #b91c1c; font-weight: 700; }
+    .pr-c-muted { color: #64748b; }
+
+    /* --- 4. MULTI-COLUMN QUESTION & SOLUTION PAGES (Pages 2+) --- */
+    .pr-section-page.new-page {
+        page-break-before: always;
+        break-before: page;
+    }
+    .pr-sec-banner {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 14px;
+        border-bottom: 1.8px solid #000;
+        padding: 2px 0 4px;
+        margin-bottom: 8px;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    .pr-sec-name {
+        font-size: 11pt;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        white-space: nowrap;
+    }
+    .pr-sec-meta {
+        font-size: 8.2pt;
+        font-weight: 700;
+        font-style: italic;
+        text-decoration: underline;
+        text-align: right;
+    }
+    .pr-multicol {
+        column-count: 2;
+        column-gap: 18px;
+        column-rule: 1px solid #222;
+        column-fill: auto;
+    }
+    .pr-q {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        position: relative;
+        padding-left: 24px;
+        margin-bottom: 10px;
+        padding-bottom: 7px;
+        border-bottom: 0.5px solid #e2e8f0;
+    }
+    .pr-q-num {
+        position: absolute;
+        left: 0;
+        top: 0;
+        font-weight: 700;
+        font-size: 9.5pt;
+    }
+    .pr-q-status-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 4px;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 7.8pt;
+    }
+    .pr-status-pill {
+        display: inline-block;
+        padding: 1px 6px;
+        border-radius: 3px;
+        font-weight: 700;
+        border: 1px solid #ccc;
+    }
+    .pr-status-pill.correct { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .pr-status-pill.incorrect { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .pr-status-pill.skipped { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+    .pr-q-time { color: #475569; font-weight: 600; }
+    .pr-q-body {
+        font-size: 9.2pt;
+        overflow-wrap: break-word;
+        word-break: break-word;
+    }
+    .pr-opts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3px 10px;
+        margin-top: 4px;
+        font-size: 9pt;
+    }
+    .pr-opts.single-col { grid-template-columns: 1fr; }
+    .pr-opt-item { display: flex; gap: 4px; align-items: flex-start; overflow-wrap: break-word; word-break: break-word; }
+    .pr-opt-item.is-correct { font-weight: 700; color: #166534; }
+    .pr-opt-item.is-wrong { font-weight: 700; color: #991b1b; text-decoration: line-through; }
+    .pr-sol-box {
+        margin-top: 5px;
+        padding: 4px 6px;
+        background: #f8fafc;
+        border-left: 2.5px solid #0f766e;
+        font-size: 8.6pt;
+        overflow-wrap: break-word;
+        word-break: break-word;
+    }
+    .pr-sol-box.summary-mode { border-left-color: #334155; }
+    .pr-ans-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 8.2pt;
+        margin-bottom: 3px;
+    }
+    .pr-ans-chip { font-weight: 700; }
+    .pr-ans-chip.you-correct { color: #15803d; }
+    .pr-ans-chip.you-wrong { color: #b91c1c; }
+    .pr-ans-chip.you-skip { color: #64748b; }
+    .pr-ans-chip.key { color: #0f766e; }
+    .pr-sol-img { max-height: 240px !important; }
+    .pr-end-mark {
+        text-align: center;
+        font-size: 10pt;
+        letter-spacing: 4px;
+        margin-top: 8px;
+        font-weight: 700;
+        break-before: avoid;
+        page-break-before: avoid;
+    }
+}

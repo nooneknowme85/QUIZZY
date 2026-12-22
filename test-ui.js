@@ -490,6 +490,13 @@ function renderTestDetail(test, source) {
                     ${attempts.length ? '🔄 Re-attempt Test' : '▶ Start Test'}
                 </button>
             </div>
+            <div class="tc-download-bar">
+                <span class="tc-download-label">📥 Download PDF</span>
+                <div class="tc-download-btns">
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="QuizzyPdfExport.exportFromTestCafe('paper', this, true)">📄 Question Paper (PDF)</button>
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="QuizzyPdfExport.exportFromTestCafe('solutions', this, true)">📘 Paper + Solutions (PDF)</button>
+                </div>
+            </div>
             <p class="tc-detail-hint">
                 The timer starts as soon as you begin.
                 ${attempts.length
@@ -2330,6 +2337,16 @@ function renderResults(summaryOnly) {
                 🔍 Show Detailed Analysis
             </button>
         </div>
+        ${summaryOnly ? '' : `
+        <div class="tc-download-bar" style="margin-top:0.85rem;justify-content:center;">
+            <span class="tc-download-label">📥 Download PDF</span>
+            <div class="tc-download-btns">
+                <button type="button" class="btn btn-primary btn-sm" onclick="QuizzyPdfExport.exportFromTestCafe('summary', this, false)">📊 Summary Report (PDF)</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="QuizzyPdfExport.exportFromTestCafe('paper', this, false)">📄 Question Paper (PDF)</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="QuizzyPdfExport.exportFromTestCafe('solutions', this, false)">📘 Paper + Solutions (PDF)</button>
+            </div>
+        </div>
+        `}
         <div class="rs-actions secondary">
             <button class="tc-back-link" onclick="showTestHistory()">📊 Test History</button>
             <button class="tc-back-link" onclick="goTestHome()">← Back to Test Cafe</button>

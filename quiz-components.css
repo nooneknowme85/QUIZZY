@@ -742,6 +742,11 @@
             border-left: 3px solid var(--accent);
             border-radius: var(--radius-sm);
             animation: slideUp 0.3s ease;
+            max-width: 100%;
+            box-sizing: border-box;
+            overflow-wrap: break-word;
+            word-break: break-word;
+            min-width: 0;
         }
         .explanation-box.show, .q-explain.show,
         .q-analysis-panel .q-explain,
@@ -760,6 +765,10 @@
             line-height: 1.7;
             color: var(--text-secondary);
             margin: 0;
+            max-width: 100%;
+            overflow-wrap: break-word;
+            word-break: break-word;
+            min-width: 0;
         }
         /* Rich HTML content inside explanations and question text */
         .explanation-text ul, .q-explain-text ul,
