@@ -649,6 +649,8 @@ var QUIZZY_DATA_KEYS = {
     exerciseSessions: 'quizzy-exercise-sessions',
     history: 'quizzy-history',
     customHistory: 'quizzy-custom-history',
+    studioFolders: 'quizzy-studio-folders',
+    studioQuizzes: 'quizzy-studio-quizzes',
     theme: QUIZZY_THEME_KEY
 };
 
@@ -682,6 +684,8 @@ function buildBackup() {
             exerciseSessions: readJSON(QUIZZY_DATA_KEYS.exerciseSessions, {}),
             history: readJSON(QUIZZY_DATA_KEYS.history, []),
             customHistory: readJSON(QUIZZY_DATA_KEYS.customHistory, []),
+            studioFolders: readJSON(QUIZZY_DATA_KEYS.studioFolders, []),
+            studioQuizzes: readJSON(QUIZZY_DATA_KEYS.studioQuizzes, []),
             theme: (function () {
                 try { return localStorage.getItem(QUIZZY_DATA_KEYS.theme); } catch (e) { return null; }
             })()
@@ -2648,9 +2652,62 @@ function initQuizzyServiceWorkerUpdates() {
 
 /* ==================== 8. INDEXEDDB VAULT (>5 MB SAFE) & CLOUDFLARE SHARE LINKS ==================== */
 var QUIZZY_VAULT_DB = 'QuizzyUserVault';
-var QUIZZY_VAULT_VER = 1;
+var QUIZZY_VAULT_VER = 2;
 var QUIZZY_SHARE_WORKER_URL = 'https://quizzy-share.baxoy85989.workers.dev';
 var QUIZZY_SHARE_PUBLIC_ORIGIN = 'https://quizzy.linkpc.net';
+var QUIZZY_GAME_CAFE_KEY = 'quizzy-game-cafe-url';
+var QUIZZY_DEFAULT_GAME_CAFE_URL = '';
+
+function openGamingCafe(packUrl) {
+    var baseUrl = '';
+    try { baseUrl = (localStorage.getItem(QUIZZY_GAME_CAFE_KEY) || QUIZZY_DEFAULT_GAME_CAFE_URL || '').trim(); } catch (e) { baseUrl = QUIZZY_DEFAULT_GAME_CAFE_URL; }
+    if (!baseUrl) {
+        var entered = typeof prompt === 'function'
+            ? prompt('Enter your deployed Gaming Cafe URL (e.g. https://your-game-cafe.app):')
+            : '';
+        if (!entered || !entered.trim()) return;
+        baseUrl = entered.trim();
+        try { localStorage.setItem(QUIZZY_GAME_CAFE_KEY, baseUrl); } catch (e) { /* ignore */ }
+    }
+    try {
+        var u = new URL(baseUrl, window.location.origin);
+        var returnUrl = window.location.href;
+        u.searchParams.set('returnUrl', returnUrl);
+        if (packUrl) {
+            u.searchParams.set('packUrl', new URL(packUrl, window.location.origin).href);
+        } else {
+            u.searchParams.set('catalogUrl', new URL('/catalog.json', QUIZZY_SHARE_PUBLIC_ORIGIN).href);
+        }
+        window.location.href = u.toString();
+    } catch (e) {
+        window.location.href = baseUrl;
+    }
+}
+
+function syncQuizStudioToVault(folders, quizzes) {
+    if (typeof openQuizzyVault !== 'function') return Promise.resolve();
+    return openQuizzyVault().then(function (db) {
+        return new Promise(function (resolve) {
+            try {
+                var tx = db.transaction(['studioFolders', 'studioQuizzes'], 'readwrite');
+                var fStore = tx.objectStore('studioFolders');
+                var qStore = tx.objectStore('studioQuizzes');
+                fStore.clear();
+                qStore.clear();
+                (Array.isArray(folders) ? folders : []).forEach(function (f) {
+                    if (f && f.id) fStore.put(f);
+                });
+                (Array.isArray(quizzes) ? quizzes : []).forEach(function (q) {
+                    if (q && q.id) qStore.put(q);
+                });
+                tx.oncomplete = function () { resolve(); };
+                tx.onerror = function () { resolve(); };
+            } catch (err) {
+                resolve();
+            }
+        });
+    }).catch(function () { /* ignore */ });
+}
 
 function openQuizzyVault() {
     return new Promise(function (resolve, reject) {
@@ -2665,7 +2722,7 @@ function openQuizzyVault() {
                 ['bookmarks', 'testBookmarks'].forEach(function (store) {
                     if (!db.objectStoreNames.contains(store)) db.createObjectStore(store, { keyPath: 'uid' });
                 });
-                ['testAttempts', 'exerciseAttempts', 'history', 'customHistory'].forEach(function (store) {
+                ['testAttempts', 'exerciseAttempts', 'history', 'customHistory', 'studioFolders', 'studioQuizzes'].forEach(function (store) {
                     if (!db.objectStoreNames.contains(store)) db.createObjectStore(store, { keyPath: 'id' });
                 });
                 if (!db.objectStoreNames.contains('kv')) {

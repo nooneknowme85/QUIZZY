@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Quiz Studio — Quizzy</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#00bfa5">
+    <link rel="icon" href="icons/icon-512x512.png">
+    <link rel="apple-touch-icon" href="icons/icon-512x512.png">
+    <link rel="stylesheet" href="style.css">
+    <script src="app-shell.js"></script>
+    <style>
+        .studio-wrap {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem 3rem;
+        }
+        .studio-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.25rem;
+        }
+        .studio-header h1 {
+            margin: 0;
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.4px;
+        }
+        .studio-header p {
+            margin: 0.25rem 0 0;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        .studio-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 1.25rem;
+            align-items: start;
+        }
+        @media (max-width: 820px) {
+            .studio-grid { grid-template-columns: 1fr; }
+        }
+        .studio-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            box-shadow: var(--shadow-sm);
+        }
+        .studio-card h2 {
+            margin: 0 0 0.85rem;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .studio-field {
+            margin-bottom: 0.9rem;
+        }
+        .studio-field label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.35rem;
+        }
+        .studio-input, .studio-textarea, .studio-select {
+            width: 100%;
+            box-sizing: border-box;
+            background: var(--bg-primary, var(--bg-body));
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm, 8px);
+            padding: 0.65rem 0.75rem;
+            font: inherit;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+        .studio-input:focus, .studio-textarea:focus, .studio-select:focus {
+            border-color: var(--accent);
+        }
+        .studio-textarea {
+            min-height: 92px;
+            resize: vertical;
+        }
+        .studio-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+        .studio-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.65rem 1rem;
+            border-radius: var(--radius-sm, 8px);
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font: inherit;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .studio-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .studio-btn-primary {
+            background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 3px 12px var(--accent-glow);
+        }
+        .studio-btn-primary:hover {
+            color: #fff;
+            filter: brightness(1.06);
+        }
+        .studio-btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .studio-btn-sm {
+            padding: 0.38rem 0.65rem;
+            font-size: 0.78rem;
+        }
+        .studio-btn-danger:hover {
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+        .studio-actions {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .studio-status {
+            margin-top: 0.75rem;
+            font-size: 0.84rem;
+            color: var(--text-muted);
+        }
+        .studio-status.err { color: #ef4444; }
+        .studio-status.ok { color: var(--accent); }
+        .folder-breadcrumb {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.82rem;
+            margin-bottom: 0.75rem;
+            padding: 0.5rem 0.65rem;
+            background: var(--bg-primary, var(--bg-body));
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm, 8px);
+        }
+        .folder-breadcrumb button {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0.1rem 0.25rem;
+        }
+        .folder-breadcrumb span.sep {
+            color: var(--text-muted);
+        }
+        .folder-list, .quiz-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            margin-bottom: 0.85rem;
+        }
+        .folder-item, .quiz-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            padding: 0.6rem 0.75rem;
+            background: var(--bg-primary, var(--bg-body));
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm, 8px);
+        }
+        .folder-item-main {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            flex: 1;
+            min-width: 0;
+            font-weight: 600;
+            font-size: 0.88rem;
+            color: var(--text-primary);
+        }
+        .quiz-item-meta {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            margin-top: 0.15rem;
+        }
+        .new-folder-row {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.9rem;
+        }
+        .key-bar {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        .empty-hint {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            text-align: center;
+            padding: 1rem 0.5rem;
+            border: 1px dashed var(--border);
+            border-radius: var(--radius-sm, 8px);
+        }
+        .preview-box {
+            margin-top: 1rem;
+            padding: 0.85rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm, 8px);
+            background: var(--bg-primary, var(--bg-body));
+            font-size: 0.84rem;
+        }
+        .preview-q {
+            padding: 0.6rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .preview-q:last-child { border-bottom: none; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="./" class="logo">
+            <img src="icons/quizzy-logo.svg" alt="" class="logo-img">
+            Quizzy
+        </a>
+        <button class="menu-toggle" id="menuToggle" onclick="toggleMenu()" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+    <div class="mobile-menu" id="mobileMenu">
+        <div class="menu-head">
+            <img src="icons/quizzy-logo.svg" alt="" class="menu-logo">
+            <div>
+                <div class="menu-brand">Quizzy</div>
+                <div class="menu-tag">Study · Learn · Smile</div>
+            </div>
+            <button class="menu-close" onclick="toggleMenu()" aria-label="Close menu">✕</button>
+        </div>
+
+        <div class="menu-section">Study</div>
+        <a href="#" id="menuSearchQuestion" onclick="openQuestionSearch(); return false;"><span class="mi-ico">🔍</span> Search Question</a>
+        <a href="./"><span class="mi-ico">🏠</span> Home</a>
+        <a href="question-cafe/?browse=1"><span class="mi-ico">☕</span> Question Cafe</a>
+        <a href="test-cafe/"><span class="mi-ico">🧪</span> Test Cafe</a>
+        <a href="notes-cafe/"><span class="mi-ico">📖</span> Notes Cafe</a>
+        <a href="quiz-studio.html"><span class="mi-ico">✨</span> Quiz Studio</a>
+        <a href="#" onclick="openGamingCafe(); return false;"><span class="mi-ico">🎮</span> Gaming Cafe</a>
+
+        <div class="menu-section">Saved</div>
+        <a href="downloads/"><span class="mi-ico">📥</span> Offline Downloads</a>
+        <a href="bookmarks/"><span class="mi-ico">🔖</span> Question Bookmarks</a>
+        <a href="test-bookmarks/"><span class="mi-ico">🧷</span> Test Bookmarks</a>
+
+        <div class="menu-section">Your Data</div>
+        <a href="#" onclick="openDataPanel(); return false;"><span class="mi-ico">💾</span> Backup &amp; Restore</a>
+
+        <div class="menu-section">Appearance</div>
+        <div class="theme-option" onclick="toggleTheme()">
+            <span class="mi-ico" id="themeIcon">🌙</span>
+            <span id="themeText">Dark Mode</span>
+            <span class="theme-switch" id="themeSwitch"><i></i></span>
+        </div>
+
+        <div class="menu-foot">Quizzy v3.0</div>
+    </div>
+
+    <main class="studio-wrap">
+        <div class="studio-header">
+            <div>
+                <h1>✨ Quiz Studio</h1>
+                <p>Generate structured quizzes with your own Gemini API key, organize them in nested folders, and export in Quizzy JSON format.</p>
+            </div>
+            <div class="studio-actions">
+                <a href="./" class="studio-btn">← Home</a>
+                <button type="button" class="studio-btn" onclick="openDataPanel()">💾 Backup &amp; Restore</button>
+            </div>
+        </div>
+
+        <div class="studio-card" style="margin-bottom: 1.25rem;">
+            <h2>🔑 Gemini API Key (Stored Locally)</h2>
+            <div class="key-bar">
+                <input id="apiKeyInput" type="password" class="studio-input" placeholder="Paste your Gemini API key (saved only in this browser)" autocomplete="off">
+                <button type="button" class="studio-btn studio-btn-primary" onclick="saveApiKey()">Save</button>
+                <button type="button" class="studio-btn studio-btn-danger" onclick="clearApiKey()">Clear</button>
+            </div>
+            <div id="apiKeyStatus" class="studio-status">Requests go directly from your browser to Google Gemini API.</div>
+        </div>
+
+        <div class="studio-grid">
+            <section class="studio-card">
+                <h2>📝 Create Quiz from Topic</h2>
+                <div class="studio-field">
+                    <label for="topicInput">Topic / Chapter Name</label>
+                    <input id="topicInput" class="studio-input" placeholder="e.g. Thermodynamics, Chemical Bonding, Electrostatics">
+                </div>
+                <div class="studio-field">
+                    <label for="descInput">Description / Focus Notes</label>
+                    <textarea id="descInput" class="studio-textarea" placeholder="Key subtopics, formulas, exam level, or paste short study notes..."></textarea>
+                </div>
+                <div class="studio-row">
+                    <div class="studio-field">
+                        <label for="countInput">Number of Questions</label>
+                        <select id="countInput" class="studio-select">
+                            <option value="5">5 Questions</option>
+                            <option value="10" selected>10 Questions</option>
+                            <option value="15">15 Questions</option>
+                            <option value="20">20 Questions</option>
+                        </select>
+                    </div>
+                    <div class="studio-field">
+                        <label for="difficultyInput">Difficulty</label>
+                        <select id="difficultyInput" class="studio-select">
+                            <option value="Easy">Easy</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="Hard">Hard</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="studio-actions">
+                    <button type="button" id="generateBtn" class="studio-btn studio-btn-primary" onclick="generateQuiz()">✨ Generate Quiz</button>
+                    <button type="button" id="saveGeneratedBtn" class="studio-btn" onclick="saveDraftToCurrentFolder()" style="display:none;">💾 Save to Current Folder</button>
+                </div>
+                <div id="genStatus" class="studio-status"></div>
+                <div id="draftPreview" class="preview-box" style="display:none;"></div>
+            </section>
+
+            <section class="studio-card">
+                <h2>📁 Folders &amp; Saved Quizzes</h2>
+                <div id="folderBreadcrumb" class="folder-breadcrumb"></div>
+                <div class="new-folder-row">
+                    <input id="newFolderInput" class="studio-input" placeholder="New subfolder name...">
+                    <button type="button" class="studio-btn" onclick="createFolder()">+ Folder</button>
+                </div>
+                <div id="folderList" class="folder-list"></div>
+                <h2 style="margin-top: 1rem;">📚 Quizzes in This Folder</h2>
+                <div id="quizList" class="quiz-list"></div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        var STUDIO_API_KEY_STORAGE = 'quizzy-gemini-api-key';
+        var STUDIO_FOLDERS_KEY = 'quizzy-studio-folders';
+        var STUDIO_QUIZZES_KEY = 'quizzy-studio-quizzes';
+
+        var folders = [];
+        var quizzes = [];
+        var currentFolderId = null; // null = root
+        var draftQuiz = null;
+
+        function uid(prefix) {
+            return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+        }
+
+        function loadStudioData() {
+            try { folders = JSON.parse(localStorage.getItem(STUDIO_FOLDERS_KEY) || '[]'); } catch (e) { folders = []; }
+            try { quizzes = JSON.parse(localStorage.getItem(STUDIO_QUIZZES_KEY) || '[]'); } catch (e) { quizzes = []; }
+            if (!Array.isArray(folders)) folders = [];
+            if (!Array.isArray(quizzes)) quizzes = [];
+            var savedKey = '';
+            try { savedKey = localStorage.getItem(STUDIO_API_KEY_STORAGE) || ''; } catch (e) { savedKey = ''; }
+            if (savedKey) {
+                document.getElementById('apiKeyInput').value = savedKey;
+                setStatus('apiKeyStatus', 'API key loaded from browser storage.', 'ok');
+            }
+            renderAll();
+        }
+
+        function persistStudioData() {
+            try { localStorage.setItem(STUDIO_FOLDERS_KEY, JSON.stringify(folders)); } catch (e) { /* ignore */ }
+            try { localStorage.setItem(STUDIO_QUIZZES_KEY, JSON.stringify(quizzes)); } catch (e) { /* ignore */ }
+            if (typeof syncQuizStudioToVault === 'function') {
+                syncQuizStudioToVault(folders, quizzes);
+            }
+        }
+
+        function setStatus(id, msg, cls) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            el.textContent = msg;
+            el.className = 'studio-status' + (cls ? ' ' + cls : '');
+        }
+
+        function saveApiKey() {
+            var key = document.getElementById('apiKeyInput').value.trim();
+            if (!key) {
+                setStatus('apiKeyStatus', 'Please enter a valid Gemini API key.', 'err');
+                return;
+            }
+            try { localStorage.setItem(STUDIO_API_KEY_STORAGE, key); } catch (e) { /* ignore */ }
+            setStatus('apiKeyStatus', 'Gemini API key saved locally in this browser.', 'ok');
+        }
+
+        function clearApiKey() {
+            try { localStorage.removeItem(STUDIO_API_KEY_STORAGE); } catch (e) { /* ignore */ }
+            document.getElementById('apiKeyInput').value = '';
+            setStatus('apiKeyStatus', 'API key cleared.', '');
+        }
+
+        function getFolderPath(folderId) {
+            var path = [];
+            var cur = folderId;
+            var guard = 0;
+            while (cur && guard < 50) {
+                var found = folders.find(function (f) { return f.id === cur; });
+                if (!found) break;
+                path.unshift(found);
+                cur = found.parentId || null;
+                guard++;
+            }
+            return path;
+        }
+
+        function createFolder() {
+            var input = document.getElementById('newFolderInput');
+            var name = input.value.trim();
+            if (!name) return;
+            folders.push({
+                id: uid('fld'),
+                name: name,
+                parentId: currentFolderId,
+                createdAt: Date.now(),
+                updatedAt: Date.now()
+            });
+            input.value = '';
+            persistStudioData();
+            renderAll();
+        }
+
+        function deleteFolder(folderId) {
+            if (!confirm('Delete this folder and its nested subfolders/quizzes?')) return;
+            var toDelete = {};
+            toDelete[folderId] = true;
+            var changed = true;
+            while (changed) {
+                changed = false;
+                folders.forEach(function (f) {
+                    if (f.parentId && toDelete[f.parentId] && !toDelete[f.id]) {
+                        toDelete[f.id] = true;
+                        changed = true;
+                    }
+                });
+            }
+            folders = folders.filter(function (f) { return !toDelete[f.id]; });
+            quizzes = quizzes.filter(function (q) { return !toDelete[q.folderId]; });
+            if (currentFolderId && toDelete[currentFolderId]) currentFolderId = null;
+            persistStudioData();
+            renderAll();
+        }
+
+        function deleteQuiz(quizId) {
+            if (!confirm('Delete this saved quiz?')) return;
+            quizzes = quizzes.filter(function (q) { return q.id !== quizId; });
+            persistStudioData();
+            renderAll();
+        }
+
+        function exportQuizJson(quizId) {
+            var quiz = quizzes.find(function (q) { return q.id === quizId; });
+            if (!quiz) return;
+            var payload = {
+                title: quiz.title,
+                description: quiz.description || '',
+                chapters: quiz.chapters
+            };
+            var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = (quiz.title || 'quiz').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.json';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        }
+
+        function renderAll() {
+            // Breadcrumb
+            var bc = document.getElementById('folderBreadcrumb');
+            bc.innerHTML = '';
+            var rootBtn = document.createElement('button');
+            rootBtn.type = 'button';
+            rootBtn.textContent = 'Root';
+            rootBtn.onclick = function () { currentFolderId = null; renderAll(); };
+            bc.appendChild(rootBtn);
+            getFolderPath(currentFolderId).forEach(function (f) {
+                var sep = document.createElement('span');
+                sep.className = 'sep';
+                sep.textContent = '/';
+                bc.appendChild(sep);
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = f.name;
+                btn.onclick = function () { currentFolderId = f.id; renderAll(); };
+                bc.appendChild(btn);
+            });
+
+            // Subfolders
+            var fList = document.getElementById('folderList');
+            fList.innerHTML = '';
+            var children = folders.filter(function (f) { return (f.parentId || null) === currentFolderId; });
+            if (children.length === 0) {
+                fList.innerHTML = '<div class="empty-hint">No subfolders here yet.</div>';
+            } else {
+                children.forEach(function (f) {
+                    var row = document.createElement('div');
+                    row.className = 'folder-item';
+                    var main = document.createElement('div');
+                    main.className = 'folder-item-main';
+                    main.textContent = '📁 ' + f.name;
+                    main.onclick = function () { currentFolderId = f.id; renderAll(); };
+                    var del = document.createElement('button');
+                    del.type = 'button';
+                    del.className = 'studio-btn studio-btn-sm studio-btn-danger';
+                    del.textContent = 'Delete';
+                    del.onclick = function () { deleteFolder(f.id); };
+                    row.appendChild(main);
+                    row.appendChild(del);
+                    fList.appendChild(row);
+                });
+            }
+
+            // Quizzes
+            var qList = document.getElementById('quizList');
+            qList.innerHTML = '';
+            var folderQuizzes = quizzes.filter(function (q) { return (q.folderId || null) === currentFolderId; });
+            if (folderQuizzes.length === 0) {
+                qList.innerHTML = '<div class="empty-hint">No quizzes saved in this folder yet.</div>';
+            } else {
+                folderQuizzes.forEach(function (q) {
+                    var qCount = 0;
+                    (q.chapters || []).forEach(function (c) {
+                        (c.topics || []).forEach(function (t) {
+                            qCount += (t.questions || []).length;
+                        });
+                    });
+                    var row = document.createElement('div');
+                    row.className = 'quiz-item';
+                    var info = document.createElement('div');
+                    info.style.minWidth = '0';
+                    var title = document.createElement('div');
+                    title.style.fontWeight = '600';
+                    title.style.fontSize = '0.88rem';
+                    title.textContent = q.title;
+                    var meta = document.createElement('div');
+                    meta.className = 'quiz-item-meta';
+                    meta.textContent = qCount + ' questions · ' + (q.difficulty || 'Medium');
+                    info.appendChild(title);
+                    info.appendChild(meta);
+
+                    var btns = document.createElement('div');
+                    btns.style.display = 'flex';
+                    btns.style.gap = '0.35rem';
+                    var exp = document.createElement('button');
+                    exp.type = 'button';
+                    exp.className = 'studio-btn studio-btn-sm';
+                    exp.textContent = 'Export JSON';
+                    exp.onclick = function () { exportQuizJson(q.id); };
+                    var del = document.createElement('button');
+                    del.type = 'button';
+                    del.className = 'studio-btn studio-btn-sm studio-btn-danger';
+                    del.textContent = 'Delete';
+                    del.onclick = function () { deleteQuiz(q.id); };
+                    btns.appendChild(exp);
+                    btns.appendChild(del);
+
+                    row.appendChild(info);
+                    row.appendChild(btns);
+                    qList.appendChild(row);
+                });
+            }
+        }
+
+        function generateQuiz() {
+            var apiKey = (localStorage.getItem(STUDIO_API_KEY_STORAGE) || '').trim();
+            if (!apiKey) {
+                setStatus('genStatus', 'Please save your Gemini API key above first.', 'err');
+                return;
+            }
+            var topic = document.getElementById('topicInput').value.trim();
+            var desc = document.getElementById('descInput').value.trim();
+            var count = Number(document.getElementById('countInput').value) || 10;
+            var difficulty = document.getElementById('difficultyInput').value || 'Medium';
+            if (!topic) {
+                setStatus('genStatus', 'Please enter a topic name.', 'err');
+                return;
+            }
+            var btn = document.getElementById('generateBtn');
+            btn.disabled = true;
+            setStatus('genStatus', 'Generating ' + count + ' questions with Gemini...', '');
+
+            var prompt = [
+                'Return ONLY valid JSON (no markdown fences) in this exact schema:',
+                '{ "chapters": [ { "name": "' + topic.replace(/"/g, '') + '", "topics": [ { "name": "' + topic.replace(/"/g, '') + '", "questions": [',
+                '  { "question": "...", "options": ["A", "B", "C", "D"], "correctAnswer": 0, "explanation": "..." }',
+                '] } ] } ] }',
+                'Generate exactly ' + count + ' multiple-choice questions on "' + topic + '" at ' + difficulty + ' difficulty.',
+                desc ? 'Focus notes: ' + desc : ''
+            ].join('\n');
+
+            fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(apiKey), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: { responseMimeType: 'application/json' }
+                })
+            })
+            .then(function (res) {
+                if (!res.ok) throw new Error('Gemini API error (' + res.status + ')');
+                return res.json();
+            })
+            .then(function (data) {
+                var text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+                if (!text) throw new Error('Empty response from Gemini.');
+                var cleaned = text.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+                var parsed = JSON.parse(cleaned);
+                if (!parsed || !Array.isArray(parsed.chapters)) {
+                    throw new Error('Unexpected JSON shape returned.');
+                }
+                draftQuiz = {
+                    id: uid('qz'),
+                    title: topic,
+                    description: desc,
+                    difficulty: difficulty,
+                    folderId: currentFolderId,
+                    chapters: parsed.chapters,
+                    createdAt: Date.now(),
+                    updatedAt: Date.now()
+                };
+                renderDraftPreview();
+                document.getElementById('saveGeneratedBtn').style.display = 'inline-flex';
+                setStatus('genStatus', 'Quiz generated! Review below and click "Save to Current Folder".', 'ok');
+            })
+            .catch(function (err) {
+                setStatus('genStatus', 'Failed: ' + (err && err.message ? err.message : err), 'err');
+            })
+            .finally(function () {
+                btn.disabled = false;
+            });
+        }
+
+        function renderDraftPreview() {
+            var box = document.getElementById('draftPreview');
+            if (!draftQuiz) { box.style.display = 'none'; return; }
+            var qs = [];
+            (draftQuiz.chapters || []).forEach(function (c) {
+                (c.topics || []).forEach(function (t) {
+                    (t.questions || []).forEach(function (q) { qs.push(q); });
+                });
+            });
+            box.style.display = 'block';
+            box.innerHTML = '<strong>Preview (' + qs.length + ' questions)</strong>';
+            qs.slice(0, 5).forEach(function (q, i) {
+                var div = document.createElement('div');
+                div.className = 'preview-q';
+                div.textContent = (i + 1) + '. ' + (q.question || '');
+                box.appendChild(div);
+            });
+            if (qs.length > 5) {
+                var more = document.createElement('div');
+                more.className = 'quiz-item-meta';
+                more.style.marginTop = '0.4rem';
+                more.textContent = '...and ' + (qs.length - 5) + ' more questions.';
+                box.appendChild(more);
+            }
+        }
+
+        function saveDraftToCurrentFolder() {
+            if (!draftQuiz) return;
+            draftQuiz.folderId = currentFolderId;
+            draftQuiz.updatedAt = Date.now();
+            quizzes.push(draftQuiz);
+            persistStudioData();
+            draftQuiz = null;
+            document.getElementById('draftPreview').style.display = 'none';
+            document.getElementById('saveGeneratedBtn').style.display = 'none';
+            setStatus('genStatus', 'Saved to folder!', 'ok');
+            renderAll();
+        }
+
+        document.addEventListener('DOMContentLoaded', loadStudioData);
+    </script>
+</body>
+</html>
