@@ -2676,7 +2676,7 @@ function openGamingCafe(packUrl) {
         if (packUrl) {
             u.searchParams.set('packUrl', new URL(packUrl, window.location.origin).href);
         } else {
-            u.searchParams.set('catalogUrl', new URL('/catalog.json', QUIZZY_SHARE_PUBLIC_ORIGIN).href);
+            u.searchParams.set('catalogUrl', 'https://nooneknowme85.github.io/QUIZZY/catalog.json');
         }
         window.location.href = u.toString();
     } catch (e) {
