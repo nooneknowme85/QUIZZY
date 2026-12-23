@@ -2656,7 +2656,7 @@ var QUIZZY_VAULT_VER = 2;
 var QUIZZY_SHARE_WORKER_URL = 'https://quizzy-share.baxoy85989.workers.dev';
 var QUIZZY_SHARE_PUBLIC_ORIGIN = 'https://quizzy.linkpc.net';
 var QUIZZY_GAME_CAFE_KEY = 'quizzy-game-cafe-url';
-var QUIZZY_DEFAULT_GAME_CAFE_URL = '';
+var QUIZZY_DEFAULT_GAME_CAFE_URL = 'https://nooneknowme85.github.io/Ai-studio-/';
 
 function openGamingCafe(packUrl) {
     var baseUrl = '';
