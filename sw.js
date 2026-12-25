@@ -1,7 +1,7 @@
 // ==================== SERVICE WORKER ====================
 // Bump this on every deploy — same-origin files are served cache-first, so a
 // stale version here means returning visitors keep the old CSS/JS.
-const CACHE_VERSION = 'quizzy-v60';
+const CACHE_VERSION = 'quizzy-v61';
 const APP_SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const CDN_CACHE = `${CACHE_VERSION}-cdn`;
 
@@ -96,6 +96,7 @@ const APP_SHELL_FILES = [
     './notes-cafe.css',
     './app-shell.js',
     './quiz-core.js',
+    './quiz-auth-client.js',
     './quiz-pdf-export.js',
     './quiz-acrolly-render.js',
     './quiz-pyqhub-render.js',
@@ -228,6 +229,7 @@ self.addEventListener('fetch', (e) => {
     if (e.request.method !== 'GET') return;
     const url = new URL(e.request.url);
     if (url.hostname.endsWith('.workers.dev')) return;
+    if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/admin') || url.pathname.startsWith('/auth')) return;
 
     // CDN resources: cache-first with network fallback
     if (url.hostname === 'cdn.jsdelivr.net') {

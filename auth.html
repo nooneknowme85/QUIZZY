@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Quizzy — Login</title>
+    <link rel="icon" href="icons/icon-512x512.png">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .auth-wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 430px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg, 16px);
+            padding: 1.75rem 1.5rem;
+            box-shadow: var(--shadow-md, 0 8px 32px rgba(0,0,0,0.35));
+        }
+        .auth-brand {
+            text-align: center;
+            margin-bottom: 1.25rem;
+        }
+        .auth-brand img { width: 48px; height: 48px; margin-bottom: 0.45rem; }
+        .auth-brand h1 { font-size: 1.45rem; font-weight: 800; color: var(--text-primary); }
+        .auth-brand p { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem; }
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.4rem;
+            margin-bottom: 1.2rem;
+            background: var(--bg-secondary);
+            padding: 0.3rem;
+            border-radius: var(--radius-md, 12px);
+        }
+        .auth-tab {
+            padding: 0.52rem 0.4rem;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.8rem;
+            border-radius: var(--radius-sm, 8px);
+            cursor: pointer;
+        }
+        .auth-tab.active {
+            background: var(--accent, #00bfa5);
+            color: #fff;
+        }
+        .auth-panel { display: none; }
+        .auth-panel.active { display: block; }
+        .auth-field { margin-bottom: 0.9rem; }
+        .auth-field label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 0.35rem;
+        }
+        .auth-field input {
+            width: 100%;
+            padding: 0.7rem 0.85rem;
+            border-radius: var(--radius-sm, 8px);
+            border: 1.5px solid var(--border);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 0.92rem;
+            outline: none;
+            box-sizing: border-box;
+        }
+        .auth-field input:focus { border-color: var(--accent, #00bfa5); }
+        .auth-btn { width: 100%; justify-content: center; padding: 0.8rem 1rem; font-size: 0.92rem; font-weight: 700; }
+        .auth-msg {
+            margin-top: 0.9rem;
+            padding: 0.65rem 0.8rem;
+            border-radius: var(--radius-sm, 8px);
+            font-size: 0.84rem;
+            display: none;
+            line-height: 1.45;
+        }
+        .auth-msg.show { display: block; }
+        .auth-msg.err { background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.45); color: #ef4444; }
+        .auth-msg.ok  { background: rgba(34,197,94,0.14); border: 1px solid rgba(34,197,94,0.45); color: #22c55e; }
+        .auth-msg.info{ background: rgba(0,191,165,0.14); border: 1px solid rgba(0,191,165,0.45); color: var(--accent, #00bfa5); }
+        .tg-box {
+            text-align: center;
+            padding: 0.85rem;
+            border-radius: var(--radius-md, 12px);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            margin-top: 0.75rem;
+            display: none;
+        }
+        .tg-box.show { display: block; }
+        .tg-link-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            width: 100%;
+            margin-top: 0.6rem;
+            padding: 0.75rem;
+            border-radius: var(--radius-sm, 8px);
+            background: #229ed9;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-wrap">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <img src="icons/quizzy-logo.svg" alt="Quizzy">
+                <h1>Quizzy Login</h1>
+                <p>Sign in to practice, sync across devices, and track progress</p>
+            </div>
+
+            <!-- Main Login Tabs -->
+            <div id="authMainView">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" data-tab="tg" onclick="switchTab('tg')">Telegram</button>
+                    <button class="auth-tab" data-tab="pw" onclick="switchTab('pw')">Username</button>
+                    <button class="auth-tab" data-tab="email" onclick="switchTab('email')">Email OTP</button>
+                </div>
+
+                <!-- Tab 1: Telegram Bot -->
+                <div class="auth-panel active" id="panel-tg">
+                    <p style="font-size:0.86rem;color:var(--text-secondary);line-height:1.5;margin-bottom:0.9rem;">
+                        Verify your account in 1 tap using <strong>@QuizzyAuthBot</strong> on Telegram. After your first login, you'll create a username &amp; password for all your devices.
+                    </p>
+                    <button class="btn btn-primary auth-btn" id="btnTgStart" onclick="startTelegramAuth()">✈️ Login with Telegram</button>
+                    <div class="tg-box" id="tgBox">
+                        <div style="font-size:0.84rem;color:var(--text-secondary);">Tap below to open Telegram and press <strong>Start</strong>:</div>
+                        <a href="#" id="tgDeepLink" target="_blank" rel="noopener" class="tg-link-btn">Open @QuizzyAuthBot</a>
+                        <div id="tgPollStatus" style="font-size:0.78rem;color:var(--text-muted);margin-top:0.55rem;">Waiting for verification...</div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Username & Password -->
+                <div class="auth-panel" id="panel-pw">
+                    <form onsubmit="loginWithPassword(event)">
+                        <div class="auth-field">
+                            <label for="pwUser">Username</label>
+                            <input type="text" id="pwUser" placeholder="your_username" required autocomplete="username">
+                        </div>
+                        <div class="auth-field">
+                            <label for="pwPass">Password</label>
+                            <input type="password" id="pwPass" placeholder="••••••••" required autocomplete="current-password">
+                        </div>
+                        <button type="submit" class="btn btn-primary auth-btn">Sign In</button>
+                    </form>
+                </div>
+
+                <!-- Tab 3: Email OTP (Brevo) -->
+                <div class="auth-panel" id="panel-email">
+                    <div class="auth-field">
+                        <label for="emInput">Email Address</label>
+                        <input type="email" id="emInput" placeholder="you@gmail.com" autocomplete="email">
+                    </div>
+                    <button class="btn btn-primary auth-btn" id="btnSendOtp" onclick="sendEmailOtp()">Send 6-Digit Code</button>
+                    <div id="otpVerifyArea" style="display:none;margin-top:0.9rem;">
+                        <div class="auth-field">
+                            <label for="otpInput">Enter 6-digit code</label>
+                            <input type="text" id="otpInput" maxlength="6" placeholder="123456" inputmode="numeric">
+                        </div>
+                        <button class="btn btn-primary auth-btn" onclick="verifyEmailOtp()">Verify &amp; Login</button>
+                    </div>
+                    <p id="emailDisabledNote" style="display:none;font-size:0.8rem;color:var(--text-muted);margin-top:0.65rem;line-height:1.45;">
+                        Email OTP will be turned on once the custom domain &amp; Brevo are connected. Please use <strong>Telegram</strong> or <strong>Username</strong> for now.
+                    </p>
+                </div>
+            </div>
+
+            <!-- First-Time Username & Password Setup -->
+            <div id="authSetupView" style="display:none;">
+                <p style="font-size:0.88rem;color:var(--text-secondary);line-height:1.5;margin-bottom:1rem;">
+                    ✅ Account verified! Create a <strong>username &amp; password</strong> so you can log in and sync your data on any device.
+                </p>
+                <form onsubmit="saveCredentials(event)">
+                    <div class="auth-field">
+                        <label for="setupUser">Choose Username</label>
+                        <input type="text" id="setupUser" placeholder="e.g. anurag_neet" required minlength="3" maxlength="24">
+                    </div>
+                    <div class="auth-field">
+                        <label for="setupPass">Choose Password (min 6 chars)</label>
+                        <input type="password" id="setupPass" placeholder="••••••••" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn btn-primary auth-btn">Save &amp; Continue to Quizzy →</button>
+                </form>
+            </div>
+
+            <div class="auth-msg" id="authMsg"></div>
+        </div>
+    </div>
+
+    <script>
+        let tgPollTimer = null;
+        const nextUrl = new URLSearchParams(location.search).get('next') || './';
+
+        function showMsg(text, kind = 'info') {
+            const el = document.getElementById('authMsg');
+            el.textContent = text;
+            el.className = `auth-msg show ${kind}`;
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+            document.querySelectorAll('.auth-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tab}`));
+            document.getElementById('authMsg').className = 'auth-msg';
+        }
+
+        function showSetupScreen() {
+            document.getElementById('authMainView').style.display = 'none';
+            document.getElementById('authSetupView').style.display = 'block';
+        }
+
+        async function init() {
+            try {
+                const theme = localStorage.getItem('quizzy-theme') || 'dark';
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch {}
+
+            try {
+                const cfg = await fetch('/api/config').then(r => r.json());
+                if (!cfg.emailOtpEnabled) {
+                    document.getElementById('emailDisabledNote').style.display = 'block';
+                }
+            } catch {}
+
+            try {
+                const me = await fetch('/api/auth/me', { credentials: 'include' }).then(r => r.json());
+                if (me.authenticated && me.user) {
+                    if (me.user.is_banned) {
+                        showMsg(`Account banned: ${me.user.ban_reason || 'Contact admin'}`, 'err');
+                    } else if (me.user.needs_setup) {
+                        showSetupScreen();
+                    } else {
+                        location.href = nextUrl;
+                    }
+                }
+            } catch {}
+        }
+
+        async function startTelegramAuth() {
+            const btn = document.getElementById('btnTgStart');
+            btn.disabled = true;
+            try {
+                const resp = await fetch('/api/auth/telegram/start', { method: 'POST' });
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.error || 'Could not start Telegram login.');
+
+                document.getElementById('tgDeepLink').href = data.link;
+                document.getElementById('tgBox').classList.add('show');
+                document.getElementById('tgPollStatus').textContent = 'Waiting for you to tap Start in Telegram...';
+
+                if (tgPollTimer) clearInterval(tgPollTimer);
+                tgPollTimer = setInterval(async () => {
+                    try {
+                        const pr = await fetch(`/api/auth/telegram/poll?code=${encodeURIComponent(data.code)}`, { credentials: 'include' });
+                        const pd = await pr.json();
+                        if (pd.status === 'verified' && pd.user) {
+                            clearInterval(tgPollTimer);
+                            if (pd.user.needs_setup) {
+                                showMsg('Verified via Telegram!', 'ok');
+                                showSetupScreen();
+                            } else {
+                                showMsg('Logged in! Redirecting...', 'ok');
+                                location.href = nextUrl;
+                            }
+                        } else if (pd.error === 'banned') {
+                            clearInterval(tgPollTimer);
+                            showMsg(`Account banned: ${pd.message || 'Contact admin'}`, 'err');
+                        } else if (pd.status === 'expired' || pd.status === 'consumed') {
+                            clearInterval(tgPollTimer);
+                            document.getElementById('tgPollStatus').textContent = 'Link expired. Please click Login with Telegram again.';
+                            btn.disabled = false;
+                        }
+                    } catch {}
+                }, 2000);
+            } catch (e) {
+                showMsg(e.message, 'err');
+                btn.disabled = false;
+            }
+        }
+
+        async function loginWithPassword(e) {
+            e.preventDefault();
+            const username = document.getElementById('pwUser').value.trim();
+            const password = document.getElementById('pwPass').value;
+            try {
+                const resp = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ username, password }),
+                });
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.message || data.error || 'Login failed.');
+                showMsg('Logged in! Redirecting...', 'ok');
+                location.href = nextUrl;
+            } catch (err) {
+                showMsg(err.message, 'err');
+            }
+        }
+
+        async function sendEmailOtp() {
+            const email = document.getElementById('emInput').value.trim();
+            if (!email) return showMsg('Enter your email address.', 'err');
+            const btn = document.getElementById('btnSendOtp');
+            btn.disabled = true;
+            try {
+                const resp = await fetch('/api/auth/email/send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email }),
+                });
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.message || data.error || 'Failed to send code.');
+                document.getElementById('otpVerifyArea').style.display = 'block';
+                showMsg('6-digit code sent! Check your inbox (and spam folder).', 'ok');
+            } catch (err) {
+                showMsg(err.message, 'err');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function verifyEmailOtp() {
+            const email = document.getElementById('emInput').value.trim();
+            const code = document.getElementById('otpInput').value.trim();
+            try {
+                const resp = await fetch('/api/auth/email/verify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ email, code }),
+                });
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.message || data.error || 'Invalid code.');
+                if (data.user && data.user.needs_setup) {
+                    showMsg('Email verified!', 'ok');
+                    showSetupScreen();
+                } else {
+                    showMsg('Logged in! Redirecting...', 'ok');
+                    location.href = nextUrl;
+                }
+            } catch (err) {
+                showMsg(err.message, 'err');
+            }
+        }
+
+        async function saveCredentials(e) {
+            e.preventDefault();
+            const username = document.getElementById('setupUser').value.trim();
+            const password = document.getElementById('setupPass').value;
+            try {
+                const resp = await fetch('/api/auth/setup-credentials', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ username, password }),
+                });
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.error || 'Could not save credentials.');
+                showMsg('All set! Opening Quizzy...', 'ok');
+                location.href = nextUrl;
+            } catch (err) {
+                showMsg(err.message, 'err');
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
