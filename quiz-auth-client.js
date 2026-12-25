@@ -21,7 +21,7 @@
 
     function redirectToLogin() {
         const next = encodeURIComponent(location.pathname + location.search + location.hash);
-        location.href = `/auth.html?next=${next}`;
+        location.href = `/auth?next=${next}`;
     }
 
     function loadTurnstileScript() {
