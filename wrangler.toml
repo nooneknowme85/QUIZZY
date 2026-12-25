@@ -1,0 +1,21 @@
+name = "quizzy"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+# Intercept /data/*, /api/*, and /admin* in the Worker FIRST so nobody can
+# directly download raw JSON files from /data/* without passing auth & rate limits.
+run_worker_first = ["/data/*", "/api/*", "/admin", "/admin.html", "/admin/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "quizzy-db"
+# Paste your Database ID from Cloudflare Dashboard -> Storage & Databases -> D1 -> quizzy-db
+database_id = "b983a080-a3d3-4bd7-a5df-d39f35f3d9c4"
+
+[vars]
+APP_URL = "https://quizzy.nooneknowsme45626282.workers.dev"
+TELEGRAM_BOT_USERNAME = "QuizzyAuthBot"
+TURNSTILE_SITE_KEY = "0x4AAAAAAHBFMCkgG9dBp62d"

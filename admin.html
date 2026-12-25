@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quizzy — Admin Panel</title>
+    <link rel="icon" href="icons/icon-512x512.png">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .adm-wrap { max-width: 1120px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+        .adm-login { max-width: 380px; margin: 6rem auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 1.75rem; text-align: center; }
+        .adm-login input { width: 100%; padding: 0.72rem 0.9rem; border-radius: 8px; border: 1.5px solid var(--border); background: var(--bg-primary); color: var(--text-primary); margin: 0.9rem 0; box-sizing: border-box; font-size: 0.95rem; }
+        .adm-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+        .adm-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+        .adm-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; text-align: center; }
+        .adm-card .v { font-size: 1.65rem; font-weight: 800; color: var(--accent, #00bfa5); }
+        .adm-card .l { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-top: 0.2rem; }
+        .adm-card.red .v { color: #ef4444; }
+        .adm-card.warn .v { color: #f59e0b; }
+        .adm-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+        .adm-chip { padding: 0.42rem 0.85rem; border-radius: 99px; border: 1px solid var(--border); background: var(--bg-secondary); color: var(--text-secondary); font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+        .adm-chip.active { background: var(--accent, #00bfa5); border-color: var(--accent, #00bfa5); color: #fff; }
+        .adm-search { margin-left: auto; padding: 0.48rem 0.8rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-primary); color: var(--text-primary); min-width: 220px; }
+        .adm-table-wrap { overflow-x: auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; }
+        table.adm-table { width: 100%; border-collapse: collapse; min-width: 780px; font-size: 0.84rem; }
+        table.adm-table th, table.adm-table td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+        table.adm-table th { background: var(--bg-secondary); font-size: 0.74rem; text-transform: uppercase; color: var(--text-muted); }
+        .badge { display: inline-block; padding: 0.16rem 0.5rem; border-radius: 99px; font-size: 0.7rem; font-weight: 700; margin-right: 0.25rem; }
+        .badge.ok { background: rgba(34,197,94,0.16); color: #22c55e; }
+        .badge.bad { background: rgba(239,68,68,0.16); color: #ef4444; }
+        .badge.warn { background: rgba(245,158,11,0.16); color: #f59e0b; }
+        .badge.info { background: rgba(0,191,165,0.16); color: var(--accent, #00bfa5); }
+        .adm-actions { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+        .adm-actions button { padding: 0.32rem 0.6rem; font-size: 0.74rem; }
+        .adm-logs { margin-top: 1.5rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; }
+        .adm-log-row { font-size: 0.78rem; color: var(--text-secondary); padding: 0.35rem 0; border-bottom: 1px solid var(--border); }
+        .adm-log-row:last-child { border-bottom: none; }
+    </style>
+</head>
+<body>
+    <div id="admLoginBox" class="adm-login">
+        <h2>🛡️ Quizzy Admin</h2>
+        <p style="font-size:0.84rem;color:var(--text-muted);margin-top:0.3rem;">Enter your admin password</p>
+        <form onsubmit="adminLogin(event)">
+            <input type="password" id="admPass" placeholder="Admin Password" required>
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Sign In</button>
+        </form>
+        <div id="admLoginErr" style="color:#ef4444;font-size:0.82rem;margin-top:0.6rem;"></div>
+    </div>
+
+    <div id="admDash" class="adm-wrap" style="display:none;">
+        <div class="adm-head">
+            <div>
+                <h1 style="font-size:1.45rem;">🛡️ Quizzy Admin Dashboard</h1>
+                <p style="font-size:0.82rem;color:var(--text-muted);">Live user counts, flagged emails, anti-bot bans &amp; offline download permissions</p>
+            </div>
+            <div style="display:flex;gap:0.5rem;">
+                <button class="btn btn-ghost btn-sm" onclick="refreshAll()">🔄 Refresh</button>
+                <button class="btn btn-ghost btn-sm" onclick="adminLogout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="adm-cards" id="admCards"></div>
+
+        <div class="adm-bar">
+            <button class="adm-chip active" data-f="all" onclick="setFilter('all')">All Users</button>
+            <button class="adm-chip" data-f="active" onclick="setFilter('active')">Logged In / Active</button>
+            <button class="adm-chip" data-f="flagged_emails" onclick="setFilter('flagged_emails')">Flagged Emails</button>
+            <button class="adm-chip" data-f="bots" onclick="setFilter('bots')">Flagged Bots</button>
+            <button class="adm-chip" data-f="banned" onclick="setFilter('banned')">Banned</button>
+            <button class="adm-chip" data-f="offline" onclick="setFilter('offline')">Offline Allowed</button>
+            <input class="adm-search" id="admSearch" placeholder="Search username, email, telegram..." oninput="loadUsers()">
+        </div>
+
+        <div class="adm-table-wrap">
+            <table class="adm-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Email &amp; Flags</th>
+                        <th>Status / Strikes</th>
+                        <th>Offline DL</th>
+                        <th>Last Seen</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="admUserRows"></tbody>
+            </table>
+        </div>
+
+        <div class="adm-logs">
+            <h3 style="font-size:0.95rem;margin-bottom:0.6rem;">Recent Security Logs</h3>
+            <div id="admLogs"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentFilter = 'all';
+
+        function esc(s) {
+            return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        function fmtTime(ms) {
+            if (!ms) return '—';
+            const diff = Math.floor((Date.now() - ms) / 1000);
+            if (diff < 60) return `${diff}s ago`;
+            if (diff < 3600) return `${Math.floor(diff/60)}m ago`;
+            if (diff < 86400) return `${Math.floor(diff/3600)}h ago`;
+            return new Date(ms).toLocaleDateString();
+        }
+
+        async function adminLogin(e) {
+            e.preventDefault();
+            const password = document.getElementById('admPass').value;
+            const resp = await fetch('/api/admin/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ password }),
+            });
+            const data = await resp.json();
+            if (!resp.ok) {
+                document.getElementById('admLoginErr').textContent = data.error || 'Login failed';
+                return;
+            }
+            openDash();
+        }
+
+        async function adminLogout() {
+            await fetch('/api/admin/logout', { method: 'POST', credentials: 'include' });
+            location.reload();
+        }
+
+        async function openDash() {
+            document.getElementById('admLoginBox').style.display = 'none';
+            document.getElementById('admDash').style.display = 'block';
+            await refreshAll();
+        }
+
+        async function refreshAll() {
+            await Promise.all([loadOverview(), loadUsers()]);
+        }
+
+        async function loadOverview() {
+            const resp = await fetch('/api/admin/overview', { credentials: 'include' });
+            if (resp.status === 401) {
+                document.getElementById('admLoginBox').style.display = 'block';
+                document.getElementById('admDash').style.display = 'none';
+                return;
+            }
+            const data = await resp.json();
+            const s = data.stats || {};
+            document.getElementById('admCards').innerHTML = `
+                <div class="adm-card"><div class="v">${s.total_users || 0}</div><div class="l">Total Users</div></div>
+                <div class="adm-card"><div class="v">${s.active_users || 0}</div><div class="l">Active (15m)</div></div>
+                <div class="adm-card warn"><div class="v">${s.flagged_emails || 0}</div><div class="l">Flagged Emails</div></div>
+                <div class="adm-card warn"><div class="v">${s.flagged_bots || 0}</div><div class="l">Captcha Flagged</div></div>
+                <div class="adm-card red"><div class="v">${s.banned_users || 0}</div><div class="l">Banned</div></div>
+                <div class="adm-card"><div class="v">${s.offline_users || 0}</div><div class="l">Offline Allowed</div></div>
+            `;
+            document.getElementById('admLogs').innerHTML = (data.logs || []).map(l => `
+                <div class="adm-log-row">
+                    <span class="badge info">${esc(l.event_type)}</span>
+                    <strong>${esc(l.user_id || '—')}</strong> — ${esc(l.detail || '')}
+                    <span style="color:var(--text-muted);float:right;">${fmtTime(l.created_at)}</span>
+                </div>
+            `).join('') || '<div style="font-size:0.82rem;color:var(--text-muted);">No security events yet.</div>';
+        }
+
+        function setFilter(f) {
+            currentFilter = f;
+            document.querySelectorAll('.adm-chip').forEach(b => b.classList.toggle('active', b.dataset.f === f));
+            loadUsers();
+        }
+
+        async function loadUsers() {
+            const q = document.getElementById('admSearch').value.trim();
+            const resp = await fetch(`/api/admin/users?filter=${encodeURIComponent(currentFilter)}&q=${encodeURIComponent(q)}`, { credentials: 'include' });
+            if (!resp.ok) return;
+            const data = await resp.json();
+            const rows = data.users || [];
+            document.getElementById('admUserRows').innerHTML = rows.map(u => `
+                <tr>
+                    <td>
+                        <strong>${esc(u.username || '(no username)')}</strong><br>
+                        <span style="font-size:0.74rem;color:var(--text-muted);">TG: ${esc(u.telegram_username || '—')}</span>
+                    </td>
+                    <td>
+                        ${esc(u.email || '—')}
+                        ${u.email_flag_reason ? `<br><span class="badge warn">⚠ ${esc(u.email_flag_reason)}</span>` : ''}
+                        ${u.needs_reverify ? `<span class="badge bad">Re-verify pending</span>` : ''}
+                    </td>
+                    <td>
+                        ${u.is_banned
+                            ? `<span class="badge bad">Banned</span><br><span style="font-size:0.72rem;color:var(--text-muted);">${esc(u.ban_reason || '')}</span>`
+                            : (u.captcha_required ? `<span class="badge warn">Captcha</span>` : `<span class="badge ok">Active</span>`)}
+                        ${u.strikes ? `<span class="badge warn">${u.strikes} strike${u.strikes>1?'s':''}</span>` : ''}
+                    </td>
+                    <td>
+                        <button class="btn ${u.can_download_offline ? 'btn-primary' : 'btn-ghost'} btn-sm"
+                                onclick="toggleOffline('${u.id}', ${u.can_download_offline ? 'false' : 'true'})">
+                            ${u.can_download_offline ? '✅ Allowed' : 'Off'}
+                        </button>
+                    </td>
+                    <td>${fmtTime(u.last_seen_at)}<br><span style="font-size:0.7rem;color:var(--text-muted);">${esc(u.last_ip || '')}</span></td>
+                    <td>
+                        <div class="adm-actions">
+                            ${u.is_banned
+                                ? `<button class="btn btn-primary btn-sm" onclick="unbanUser('${u.id}')">Unban</button>`
+                                : `<button class="btn btn-ghost btn-sm" style="color:#ef4444;" onclick="banUser('${u.id}')">Ban</button>`}
+                            ${u.email
+                                ? `<button class="btn btn-ghost btn-sm" onclick="sendReverify('${u.id}')">Re-verify</button>`
+                                : ''}
+                        </div>
+                    </td>
+                </tr>
+            `).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:1.5rem;">No users found.</td></tr>';
+        }
+
+        async function banUser(userId) {
+            const reason = prompt('Ban reason:', 'Suspicious scraping / bot activity');
+            if (reason === null) return;
+            await fetch('/api/admin/users/ban', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+                body: JSON.stringify({ userId, reason }),
+            });
+            refreshAll();
+        }
+
+        async function unbanUser(userId) {
+            await fetch('/api/admin/users/unban', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+                body: JSON.stringify({ userId }),
+            });
+            refreshAll();
+        }
+
+        async function toggleOffline(userId, allow) {
+            await fetch('/api/admin/users/offline', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+                body: JSON.stringify({ userId, allow }),
+            });
+            refreshAll();
+        }
+
+        async function sendReverify(userId) {
+            const resp = await fetch('/api/admin/users/reverify', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+                body: JSON.stringify({ userId }),
+            });
+            const data = await resp.json();
+            alert(resp.ok ? 'Re-verification email sent!' : (data.error || 'Could not send email'));
+            refreshAll();
+        }
+
+        try {
+            const theme = localStorage.getItem('quizzy-theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', theme);
+        } catch {}
+
+        // Auto-open if already logged in as admin
+        fetch('/api/admin/overview', { credentials: 'include' }).then(r => { if (r.ok) openDash(); });
+    </script>
+</body>
+</html>
