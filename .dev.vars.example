@@ -1,0 +1,13 @@
+# Copy this file to `.dev.vars` for local testing, or paste these values into
+# Cloudflare Dashboard -> Workers & Pages -> quizzy -> Settings -> Variables & Secrets (Production)
+# NEVER commit your real `.dev.vars` file to GitHub!
+
+TELEGRAM_BOT_TOKEN=YOUR_BOT_TOKEN_FROM_BOTFATHER
+TELEGRAM_WEBHOOK_SECRET=YOUR_RANDOM_20_PLUS_CHAR_SECRET
+TURNSTILE_SECRET_KEY=YOUR_CLOUDFLARE_TURNSTILE_SECRET_KEY
+ADMIN_PASSWORD=YOUR_STRONG_ADMIN_PASSWORD
+SESSION_SECRET=YOUR_RANDOM_32_PLUS_CHAR_STRING
+
+# Optional (enable later when you connect your domain & Brevo)
+BREVO_API_KEY=
+BREVO_SENDER_EMAIL=

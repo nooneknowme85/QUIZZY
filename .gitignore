@@ -11,3 +11,10 @@ backup-staging/
 backup-output/
 node_modules/
 
+# Local secrets (NEVER commit)
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
