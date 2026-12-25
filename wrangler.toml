@@ -5,9 +5,45 @@ compatibility_date = "2026-12-01"
 [assets]
 directory = "."
 binding = "ASSETS"
-# Intercept /data/*, /api/*, and /admin* in the Worker FIRST so nobody can
-# directly download raw JSON files from /data/* without passing auth & rate limits.
-run_worker_first = ["/data/*", "/api/*", "/admin", "/admin.html", "/admin/*"]
+# Intercept all HTML pages, /data/*, /api/*, and /admin* in the Worker FIRST
+# so unauthenticated visitors cannot browse any page or download raw JSONs,
+# while CSS/JS/icons/fonts remain free static assets.
+run_worker_first = [
+  "/",
+  "/index.html",
+  "/data/*",
+  "/api/*",
+  "/admin",
+  "/admin.html",
+  "/admin/*",
+  "/question-cafe",
+  "/question-cafe/*",
+  "/question-cafe.html",
+  "/test-cafe",
+  "/test-cafe/*",
+  "/test-cafe.html",
+  "/notes-cafe",
+  "/notes-cafe/*",
+  "/notes-cafe.html",
+  "/bookmarks",
+  "/bookmarks/*",
+  "/bookmarks.html",
+  "/test-bookmarks",
+  "/test-bookmarks/*",
+  "/downloads",
+  "/downloads/*",
+  "/downloads.html",
+  "/about",
+  "/about/*",
+  "/about.html",
+  "/contact",
+  "/contact/*",
+  "/contact.html",
+  "/privacy",
+  "/privacy/*",
+  "/privacy.html",
+  "/manifest-editor.html"
+]
 
 [[d1_databases]]
 binding = "DB"

@@ -397,7 +397,20 @@ export default {
       }
     }
 
-    // 4. Default static asset serving
+    // 4. Server-side Auth Gate: block unauthenticated browsing on ALL site pages
+    const isPublicAuthPage = path === '/auth' || path === '/auth.html';
+    const isAdminPage = path === '/admin' || path === '/admin.html' || path.startsWith('/admin/');
+    const isPageRequest = path === '/' || path.endsWith('.html') || !/\.[a-z0-9]+$/i.test(path);
+
+    if (isPageRequest && !isPublicAuthPage && !isAdminPage) {
+      const user = await getSessionUser(env, request);
+      if (!user || user.is_banned || !user.username) {
+        const next = encodeURIComponent(url.pathname + url.search);
+        return Response.redirect(`${url.origin}/auth.html?next=${next}`, 302);
+      }
+    }
+
+    // 5. Default static asset serving
     return env.ASSETS.fetch(request);
   },
 };
