@@ -13,6 +13,8 @@ run_worker_first = [
   "/index.html",
   "/data/*",
   "/api/*",
+  "/auth",
+  "/auth.html",
   "/admin",
   "/admin.html",
   "/admin/*",

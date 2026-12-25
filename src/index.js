@@ -382,10 +382,25 @@ export default {
       return jsonResp({ error: 'Direct access to /data is disabled. Please use the authenticated API.' }, 403);
     }
 
-    // 2. Serve admin.html for /admin
-    if (path === '/admin') {
-      const target = new URL('/admin.html', url.origin);
-      return env.ASSETS.fetch(new Request(target.toString(), request));
+    // 2. Serve auth.html and admin.html without triggering auto-trailing-slash redirect loops
+    if (path === '/admin' || path === '/admin.html') {
+      const target = new URL('/admin', url.origin);
+      const res = await env.ASSETS.fetch(new Request(target.toString(), { method: 'GET', headers: request.headers }));
+      if (res.status >= 300 && res.status < 400 && res.headers.get('Location')) {
+        const loc = new URL(res.headers.get('Location'), url.origin);
+        return env.ASSETS.fetch(new Request(loc.toString(), { method: 'GET', headers: request.headers }));
+      }
+      return res;
+    }
+
+    if (path === '/auth' || path === '/auth.html') {
+      const target = new URL('/auth', url.origin);
+      const res = await env.ASSETS.fetch(new Request(target.toString(), { method: 'GET', headers: request.headers }));
+      if (res.status >= 300 && res.status < 400 && res.headers.get('Location')) {
+        const loc = new URL(res.headers.get('Location'), url.origin);
+        return env.ASSETS.fetch(new Request(loc.toString(), { method: 'GET', headers: request.headers }));
+      }
+      return res;
     }
 
     // 3. Route /api/*
@@ -398,15 +413,13 @@ export default {
     }
 
     // 4. Server-side Auth Gate: block unauthenticated browsing on ALL site pages
-    const isPublicAuthPage = path === '/auth' || path === '/auth.html';
-    const isAdminPage = path === '/admin' || path === '/admin.html' || path.startsWith('/admin/');
     const isPageRequest = path === '/' || path.endsWith('.html') || !/\.[a-z0-9]+$/i.test(path);
 
-    if (isPageRequest && !isPublicAuthPage && !isAdminPage) {
+    if (isPageRequest) {
       const user = await getSessionUser(env, request);
       if (!user || user.is_banned || !user.username) {
         const next = encodeURIComponent(url.pathname + url.search);
-        return Response.redirect(`${url.origin}/auth.html?next=${next}`, 302);
+        return Response.redirect(`${url.origin}/auth?next=${next}`, 302);
       }
     }
 
