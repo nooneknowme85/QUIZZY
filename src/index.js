@@ -140,9 +140,15 @@ async function logSecurityEvent(env, userId, eventType, detail, ip) {
 
 // ==================== SESSION HELPERS ====================
 async function createSession(env, userId, isAdmin, request) {
+  const now = Date.now();
+  if (isAdmin) {
+    // Ensure system row exists so sessions.user_id foreign key constraint passes in D1
+    await env.DB.prepare(
+      'INSERT OR IGNORE INTO users (id, username, created_at, last_seen_at) VALUES (?, ?, ?, ?)'
+    ).bind('admin', '__system_admin__', now, now).run();
+  }
   const rawToken = randomHex(32);
   const tokenHash = await sha256Hex(rawToken + ':' + (env.SESSION_SECRET || 'quizzy'));
-  const now = Date.now();
   const ttl = isAdmin ? ADMIN_TTL_MS : SESSION_TTL_MS;
   await env.DB.prepare(
     'INSERT INTO sessions (token_hash, user_id, is_admin, created_at, last_seen_at, expires_at, ip, user_agent) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
@@ -844,6 +850,7 @@ async function handleApi(request, env, url, path, ip) {
           SUM(CASE WHEN email_flag_reason IS NOT NULL AND email_flag_reason != '' THEN 1 ELSE 0 END) AS flagged_emails,
           SUM(CASE WHEN can_download_offline = 1 THEN 1 ELSE 0 END) AS offline_users
         FROM users
+        WHERE id != 'admin'
       `).bind(activeSince).first();
       const logs = await env.DB.prepare(
         'SELECT * FROM security_logs ORDER BY created_at DESC LIMIT 30'
@@ -855,7 +862,7 @@ async function handleApi(request, env, url, path, ip) {
       const filter = url.searchParams.get('filter') || 'all';
       const q = (url.searchParams.get('q') || '').trim().toLowerCase();
       const activeSince = Date.now() - ACTIVE_WINDOW_MS;
-      let where = '1=1';
+      let where = "id != 'admin'";
       const params = [];
       if (filter === 'active') { where = 'last_seen_at > ?'; params.push(activeSince); }
       else if (filter === 'banned') { where = 'is_banned = 1'; }
